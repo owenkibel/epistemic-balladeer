@@ -6,6 +6,9 @@ const MAX_VAULT_ITEMS = 40;
 const seedInput = document.getElementById("seedLine");
 const formSelect = document.getElementById("formSelect");
 const epistemicMode = document.getElementById("epistemicMode");
+const milieuSelect = document.getElementById("milieuSelect");
+const povSelect = document.getElementById("povSelect");
+const foilSelect = document.getElementById("foilSelect");
 const genreSelect = document.getElementById("genreSelect");
 const modelSelect = document.getElementById("modelSelect");
 const songStagingToggle = document.getElementById("songStagingToggle");
@@ -37,12 +40,6 @@ const exportZipBtn = document.getElementById("exportZipBtn");
 const clearVaultBtn = document.getElementById("clearVaultBtn");
 
 let currentPoemEntry = null;
-
-epistemicMode.addEventListener("change", () => {
-  if (epistemicMode.value === "RIBALD_STATUS_IRONY") {
-    afterHoursToggle.checked = true;
-  }
-});
 
 document.querySelectorAll(".chip").forEach((chip) => {
   chip.addEventListener("click", () => {
@@ -89,21 +86,32 @@ function buildMarkdownWithYaml(entry) {
   const safeTitle = (entry.title || "UNTITLED BALLAD").replace(/"/g, '\\"');
   const safeSeed = (meta.seedLine || "").replace(/"/g, '\\"');
   const modelUsed = meta.modelUsed || "gemini-4-hydrogen";
-  const formUsed = meta.form || "FOURTEENER_12";
+  const formUsed = meta.form || "BALLAD_SHORT";
   const strategyUsed =
     entry.epistemicAnalysis?.kernelUsed || meta.epistemicMode || "AUTO";
+  const milieuKey = meta.milieu || "RESTORATION_BROADSIDE";
+  const milieuLabel = meta.milieuLabel || milieuKey;
+  const povKey = meta.pov || "FIRST_PERSON";
+  const povLabel = meta.povLabel || povKey;
+  const foilKey = meta.foil || "PHYSICAL_REALITY";
+  const foilLabel = meta.foilLabel || foilKey;
   const genreLabel =
-    meta.musicGenreLabel || meta.musicGenre || "Baroque Harpsichord & Lute";
+    meta.musicGenreLabel || meta.musicGenre || "Early English Consort";
+  const earlyMusicReady = Boolean(meta.earlyMusicReady);
+  const meter = meta.meter || "4/4";
+  const tempoBpm = meta.tempoBpm || 108;
+  const refStyle = meta.refStyle || "consort-choir";
   const isAfterHours = Boolean(meta.afterHours);
   const createdIso = meta.createdAt || new Date().toISOString();
   const isLimerick = formUsed.startsWith("LIMERICK");
 
-  // Build tags array so Astro's /tags/ index groups ballads & limericks by model, form, genre, & strategy
   const tagList = [
     "balladeer",
     isLimerick ? "limerick" : "ballad",
     slugify(modelUsed),
     slugify(formUsed),
+    slugify(milieuKey),
+    slugify(povKey),
     slugify(genreLabel),
     slugify(strategyUsed),
     isAfterHours ? "after-hours" : "parlor-satire"
@@ -111,7 +119,6 @@ function buildMarkdownWithYaml(entry) {
 
   const uniqueTags = [...new Set(tagList)];
 
-  // Join the separate poetry stanzas cleanly (no trailing double spaces)
   const stanzaText = (entry.stanzas || [])
     .map((stanza) =>
       Array.isArray(stanza)
@@ -122,6 +129,7 @@ function buildMarkdownWithYaml(entry) {
 
   const lines = [
     "---",
+    `schema_version: 2`,
     `title: "${safeTitle}"`,
     `date: "${createdIso}"`,
     `pubDate: "${createdIso.split("T")[0]}"`,
@@ -134,7 +142,14 @@ function buildMarkdownWithYaml(entry) {
     `model: "${modelUsed}"`,
     `form: "${formUsed}"`,
     `epistemic_strategy: "${strategyUsed}"`,
+    `milieu: "${milieuKey}"`,
+    `pov: "${povKey}"`,
+    `foil: "${foilKey}"`,
     `music_genre: "${genreLabel}"`,
+    `early_music_ready: ${earlyMusicReady}`,
+    `meter: "${meter}"`,
+    `tempo_bpm: ${tempoBpm}`,
+    `ref_style: "${refStyle}"`,
     `after_hours: ${isAfterHours}`,
     `song_staging: ${Boolean(entry.songStaging)}`,
     `seed_line: "${safeSeed}"`,
@@ -143,7 +158,7 @@ function buildMarkdownWithYaml(entry) {
     `# ${entry.title}`,
     "",
     `> **Seed Premise:** *"${meta.seedLine || "N/A"}"*  `,
-    `> **Model:** \`${modelUsed}\` • **Form:** \`${formUsed}\` • **Strategy:** \`${strategyUsed}\` • **Genre:** \`${genreLabel}\``,
+    `> **Model:** \`${modelUsed}\` • **Form:** \`${formUsed}\` • **Branch:** \`${strategyUsed}\` • **Milieu:** \`${milieuLabel}\` • **POV:** \`${povLabel}\` • **Foil:** \`${foilLabel}\` • **Genre:** \`${genreLabel}\``,
     "",
     stanzaText,
     "",
@@ -151,7 +166,7 @@ function buildMarkdownWithYaml(entry) {
     "",
     "## Epistemic & Metrical Architecture",
     "",
-    `- **Kernel & Mechanic:** ${entry.epistemicAnalysis?.recursiveMechanic || "N/A"}`,
+    `- **Invention Branch & Mechanic:** ${entry.epistemicAnalysis?.recursiveMechanic || "N/A"}`,
     `- **Metrical Craft:** ${entry.epistemicAnalysis?.metricalNotes || "N/A"}`,
     ""
   ];
@@ -243,11 +258,14 @@ function displayPoem(entry) {
   poemTitle.textContent = entry.title;
 
   const meta = entry.metadata || {};
-  const modeBadge = meta.afterHours ? "After Hours (Ribald)" : "Parlor Satire";
+  const modeBadge = meta.afterHours ? "After Hours" : "Parlor Satire";
+  const milieuPart = meta.milieuLabel ? ` • ${meta.milieuLabel}` : "";
+  const povPart = meta.povLabel ? ` • ${meta.povLabel}` : "";
+  const foilPart = meta.foilLabel ? ` • Foil: ${meta.foilLabel}` : "";
   const genreBadge = entry.songStaging
     ? ` • 🎵 ${meta.musicGenreLabel || meta.musicGenre || "Song Staged"}`
     : "";
-  poemMetaBadge.textContent = `${meta.modelUsed || "gemini-4-hydrogen"} • ${meta.form || "FOURTEENER_12"} • ${modeBadge}${genreBadge}`;
+  poemMetaBadge.textContent = `${meta.modelUsed || "gemini-4-hydrogen"} • ${meta.form || "BALLAD_SHORT"}${milieuPart}${povPart}${foilPart} • ${modeBadge}${genreBadge}`;
 
   poemBody.innerHTML = "";
   (entry.stanzas || []).forEach((stanzaLines) => {
@@ -267,6 +285,7 @@ function displayPoem(entry) {
     : "";
   recursiveNote.textContent =
     kernelBadge + (entry.epistemicAnalysis?.recursiveMechanic || "");
+  metricalNote.style.whiteSpace = "normal";
   metricalNote.textContent = entry.epistemicAnalysis?.metricalNotes || "";
 
   const mintList = entry.epistemicAnalysis?.lexicalMint || [];
@@ -325,10 +344,12 @@ function renderVaultUI(vault = loadVault()) {
       ? new Date(item.metadata.createdAt).toLocaleString()
       : "";
     const tag = item.metadata?.afterHours ? "After Hours" : "Standard";
+    const milieuTag = item.metadata?.milieuLabel ? ` • ${item.metadata.milieuLabel}` : "";
+    const povTag = item.metadata?.pov ? ` • ${item.metadata.pov.replace(/_/g, " ")}` : "";
     const genreTag = item.songStaging
       ? ` • 🎵 ${item.metadata?.musicGenreLabel || "Song"}`
       : "";
-    subEl.textContent = `"${item.metadata?.seedLine || ""}" — ${item.metadata?.modelUsed || ""} (${tag}${genreTag}) • ${dateStr}`;
+    subEl.textContent = `"${item.metadata?.seedLine || ""}" — ${item.metadata?.modelUsed || ""}${milieuTag}${povTag} (${tag}${genreTag}) • ${dateStr}`;
 
     info.appendChild(titleEl);
     info.appendChild(subEl);
@@ -417,6 +438,7 @@ exportZipBtn.addEventListener("click", async () => {
     ];
 
     const usedSlugs = new Set();
+    const manifestEntries = [];
 
     vault.forEach((item, idx) => {
       let baseSlug = slugify(item.title);
@@ -430,18 +452,36 @@ exportZipBtn.addEventListener("click", async () => {
       const filename = `${uniqueSlug}.md`;
       zip.file(filename, buildMarkdownWithYaml(item));
 
-      const genreLabel = item.metadata?.musicGenreLabel
-        ? ` [${item.metadata.musicGenreLabel}]`
-        : "";
-// Root-relative path works in both astro dev (no trailing slash) and Cloudflare Pages (trailing slash):
-   indexLines.push(
-     `${idx + 1}. **[${item.title}](/blog/epistemic-ballads-${stamp}/${uniqueSlug})** — *${item.metadata?.seedLine || ""}* (\`${item.metadata?.modelUsed || ""}\`)${genreLabel}`
-   );
+      const meta = item.metadata || {};
+      const genreLabel = meta.musicGenreLabel ? ` [${meta.musicGenreLabel}]` : "";
+      const milieuTag = meta.milieuLabel ? ` • ${meta.milieuLabel}` : "";
+      indexLines.push(
+        `${idx + 1}. **[${item.title}](/blog/epistemic-ballads-${stamp}/${uniqueSlug})** — *${meta.seedLine || ""}* (\`${meta.modelUsed || ""}\`${milieuTag})${genreLabel}`
+      );
+
+      manifestEntries.push({
+        file: filename,
+        title: item.title,
+        model: meta.modelUsed || "gemini-4-hydrogen",
+        form: meta.form || "BALLAD_SHORT",
+        branch: item.epistemicAnalysis?.kernelUsed || meta.epistemicMode || "AUTO",
+        milieu: meta.milieu || "RESTORATION_BROADSIDE",
+        pov: meta.pov || "FIRST_PERSON",
+        foil: meta.foil || "PHYSICAL_REALITY",
+        genre: meta.musicGenre || "EARLY_ENGLISH_CONSORT",
+        earlyMusicReady: Boolean(meta.earlyMusicReady),
+        meter: meta.meter || "4/4",
+        tempoBpm: meta.tempoBpm || 108,
+        refStyle: meta.refStyle || "consort-choir",
+        afterHours: Boolean(meta.afterHours)
+      });
     });
 
-    // Named archive-index-${stamp}.md instead of index.md so Astro keeps it
-    // at the same subfolder route depth as the sibling ballad posts:
     zip.file(`archive-index-${stamp}.md`, indexLines.join("\n") + "\n");
+    zip.file(
+      "manifest.json",
+      JSON.stringify({ exportedAt: exportTimestamp, count: vault.length, items: manifestEntries }, null, 2)
+    );
 
     const zipBlob = await zip.generateAsync({ type: "blob" });
     triggerBlobDownload(zipBlob, `epistemic-ballads-${stamp}.zip`);
@@ -460,7 +500,7 @@ clearVaultBtn.addEventListener("click", () => {
 generateBtn.addEventListener("click", async () => {
   const seedLine = seedInput.value.trim();
   if (!seedLine) {
-    statusMsg.textContent = "Please enter a concluding line or philosophical premise first.";
+    statusMsg.textContent = "Please enter a concluding line or satirical premise first.";
     statusMsg.hidden = false;
     return;
   }
@@ -468,10 +508,10 @@ generateBtn.addEventListener("click", async () => {
   const isLimerickForm = formSelect.value.startsWith("LIMERICK");
   generateBtn.disabled = true;
   statusMsg.textContent = songStagingToggle.checked
-    ? `Composing ${isLimerickForm ? "limerick" : "ballad"}, minting portmanteaux, and staging [Verse]/[Chorus] song lyrics...`
+    ? `Composing ${isLimerickForm ? "limerick" : "ballad"} across selected branch & milieu, and staging YuE2 lyrics...`
     : isLimerickForm
-    ? "Scanning anapests and minting lexical blends..."
-    : "Scanning heptameters and minting lexical blends...";
+    ? "Scanning anapests and framing satirical twist..."
+    : "Scanning meter and framing satirical branch...";
   statusMsg.hidden = false;
 
   try {
@@ -482,6 +522,9 @@ generateBtn.addEventListener("click", async () => {
         seedLine,
         form: formSelect.value,
         epistemicMode: epistemicMode.value,
+        milieu: milieuSelect.value,
+        pov: povSelect.value,
+        foil: foilSelect.value,
         musicGenre: genreSelect.value,
         afterHours: afterHoursToggle.checked,
         includeSongStaging: songStagingToggle.checked,
