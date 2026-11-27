@@ -386,12 +386,15 @@ function resolveAxes({ seedLine, form, epistemicMode, milieu, pov, foil, musicGe
     }
   }
 
-  // 3. Resolve POV (if AUTO, use weighted selection favoring Third Person & variety; avoid forcing 1st-person)
+  // 3. Resolve POV (if AUTO, keep full 5-POV variety; only gently bias on explicit pronouns, never on generic "A ..."/"The ...")
   let resolvedPov = POV_PRESETS[pov] ? pov : null;
   if (!resolvedPov) {
-    const seedStartsThird = /^\s*(he|she|they|the\s+[a-z]+|old\s+[a-z]+|a\s+[a-z]+)\b/i.test(seedLine);
-    if (seedStartsThird && Math.random() < 0.75) {
+    const seedExplicitThird = /^\s*(he|she|they)\b/i.test(seedLine);
+    const seedExplicitFirst = /^\s*(i\b|i['’](m|ve|d|ll)\b|my\b)/i.test(seedLine);
+    if (seedExplicitThird && Math.random() < 0.55) {
       resolvedPov = "THIRD_PERSON_CHRONICLER";
+    } else if (seedExplicitFirst && Math.random() < 0.45) {
+      resolvedPov = "FIRST_PERSON";
     } else {
       resolvedPov = pickWeighted(POV_PRESETS);
     }
@@ -490,7 +493,8 @@ Populate "songStaging" in the same response so the poem renders cleanly as a sun
    [Chorus]
    [Bridge]
    [Outro]
-   - Keep EVERY sung lyric line compact (6 to 10 syllables per line; split 14-syllable fourteeners cleanly at the 8/6 caesura) so YuE2 sustains melodic singing rather than lapsing into spoken prose.
+   - Write ONE complete metrical phrase per line (6 to 10 syllables per line; split 14-syllable fourteeners cleanly at the 8/6 caesura) so YuE2 sustains melodic singing rather than lapsing into spoken prose.
+   - NEVER break a line after a short interjection or comma fragment (no "Oh,\nthe crows..." or "cart,\nand man,"), and ALWAYS put a real newline between distinct poetic lines (never fuse two clauses onto one line).
    - Write a memorable, repeatable 2-to-4 line **[Chorus]** that delivers the core ironic hook and culminates in the user's seed line (or its sharpest sung refrain form).
    - Never include stage directions, speaker labels, or parenthetical performance notes inside "structuredLyrics".
 3. **coverArtPrompt:** One vivid sentence describing a visual keyframe matching the milieu (${milieuCfg.label}), character/action, and instrumentation (${genreCfg.label}), with no text in the image.`
@@ -518,7 +522,12 @@ ${songDirective}`;
 
 function normalizeStructuredLyrics(raw) {
   if (!raw || typeof raw !== "string") return "";
-  return raw
+
+  const CLAUSE_SPLIT_RE =
+    /^(.{18,}?[a-z,;!?'"’)])\s+((?:That|With|And|But|For|While|Where|When|Until|Into|Then|To|In|On|Of|By|From|As|Or|Nor|Yet|So|He|She|They|It)\s+.{14,})$/;
+
+  // Step 1: Normalize section headers and split fused/overlong lines cleanly
+  const initialLines = raw
     .replace(/\\n/g, "\n")
     .replace(
       /\s*(\[(?:Intro|Verse[^\]]*|Chorus[^\]]*|Bridge[^\]]*|Outro[^\]]*|Instrumental[^\]]*|Hook[^\]]*)\])\s*/gi,
@@ -526,17 +535,59 @@ function normalizeStructuredLyrics(raw) {
     )
     .replace(/[ \t]*[|/][ \t]*/g, "\n")
     .split("\n")
-    .map((line) => {
+    .flatMap((line) => {
       const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith("[")) return trimmed;
-      // Keep YuE2 lyric lines compact (~6-10 syllables) by splitting overlong lines at punctuation
+      if (!trimmed || trimmed.startsWith("[")) return [trimmed];
+
+      // Split accidentally fused two-line clauses (e.g., "...master the beast That had ever...")
+      if (trimmed.length > 44) {
+        const fused = trimmed.match(CLAUSE_SPLIT_RE);
+        if (fused) {
+          return [fused[1].trim(), fused[2].trim()];
+        }
+      }
+
+      // Split genuinely overlong prose lines only when both halves stay substantial (>= 18 chars)
       if (trimmed.length > 68) {
         return trimmed
           .replace(/([.;!?—])\s+(?=[A-Za-z"'])/g, "$1\n")
-          .replace(/,\s+(?=[A-Za-z"'])/g, ",\n");
+          .replace(/(.{18,}),\s+(?=.{18,})/g, "$1,\n")
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean);
       }
-      return trimmed;
-    })
+
+      return [trimmed];
+    });
+
+  // Step 2: Rejoin tiny comma-orphan shards (e.g., "Oh,\nthe crows..." or "Down splashed the Bailie,\ncart,\nand man,")
+  const merged = [];
+  for (let i = 0; i < initialLines.length; i++) {
+    const cur = initialLines[i];
+    if (!cur || cur.startsWith("[")) {
+      merged.push(cur);
+      continue;
+    }
+
+    const prev = merged.length > 0 ? merged[merged.length - 1] : "";
+    const prevIsLyric = Boolean(prev && !prev.startsWith("["));
+    const prevEndsComma = prevIsLyric && /,$/.test(prev);
+    const curStartsLower = /^[a-z]/.test(cur);
+    const prevWords = prevIsLyric ? prev.split(/\s+/).length : 99;
+    const curWords = cur.split(/\s+/).length;
+
+    // Only rejoin genuine mid-line comma continuations (cur starts lowercase), never a new capitalized poetic line
+    const prevIsShortCommaShard = prevEndsComma && curStartsLower && (prev.length <= 24 || prevWords <= 4);
+    const curIsShortContinuation = prevEndsComma && curStartsLower && (cur.length <= 22 || curWords <= 3);
+
+    if ((prevIsShortCommaShard || curIsShortContinuation) && (prev.length + 1 + cur.length) <= 58) {
+      merged[merged.length - 1] = `${prev} ${cur}`;
+    } else {
+      merged.push(cur);
+    }
+  }
+
+  return merged
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
