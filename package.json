@@ -1,9 +1,17 @@
 {
   "name": "epistemic-balladeer",
-  "version": "1.0.0",
-  "description": "A Natural Classicist ballad generator for recursive and epistemic seed lines.",
+  "version": "2.0.0",
+  "private": true,
   "type": "module",
+  "description": "Natural Classicism multi-axis satirical ballad and single-pass song staging engine powered by Gemini.",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env.local local-dev.mjs",
+    "dev:vercel": "npx vercel dev"
+  },
   "dependencies": {
     "@google/genai": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=20.12.0"
   }
 }

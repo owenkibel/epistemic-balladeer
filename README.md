@@ -1,73 +1,115 @@
 # The Epistemic Balladeer
 
-**Natural Classicism • Recursive Verse & Single-Pass Song Engine**
+**Natural Classicism • Multi-Axis Satirical Verse & Single-Pass Song Engine**
 
-**The Epistemic Balladeer** is a serverless poetic and lyrical generation engine powered by the Google Gemini API (`gemini-3.5-flash-lite`, `gemini-3.8-flash`, and `gemini-4-argon`). Expanding upon the prosody-telemetry and local-archival architecture of its sister limerick project, **[Fifth Line: Gemini Edition](https://github.com/owenkibel/fifth-line-gemini)**, this application transforms self-referential quips, second-order paradoxes, and philosophical premises into metrically rigorous English ballads and chorus-ready song lyrics in a single API pass. The app was developed in conversation with Gemini 4 Argon with Thinking High.
-
----
-
-## Rationale: Epistemic Creativity & Metrical Form
-
-Many of the sharpest comic and philosophical observations rely on **epistemic recursion**—turning a normative, cognitive, or institutional concept back upon itself:
-- *Measuring how much certainty one is certain to possess.*
-- *Auditing the authority that authorizes one's authority.*
-- *Doubting the degree of doubt one is permitted to hold.*
-
-When stated in prose, second-order reflexivity can feel bloodless or abstract.  **The Epistemic Balladeer** is grounded in the poetic philosophy of Frederick Turner's *Natural Classicism*:
-
-[An Ecopoetics of Beauty and Meaning](https://icus.org/wp-content/uploads/2017/05/Turner-Frederick-An-Ecopoetics-of-Beauty-and-Meaning.pdf)
-
-[The Birth of Natural Classicism](https://wilsonquarterly.com/quarterly/biology-destiny/birth-natural-classicism)
- 
-The app treats strict metrical form not as an artificial cage, but as an acoustic carrier wave. By embodying an abstract paradox inside a concrete dramatic persona—a reluctant guild master, a dubious heir, an imposter astronomer, or an over-promoted magistrate—and driving the narrative through strict heptameter or common-measure rhythm, the philosophical punchline lands with physical inevitability.
+**The Epistemic Balladeer** is a serverless poetic and lyrical generation engine powered by the Google Gemini API (defaulting to `gemini-4-hydrogen`, alongside `gemini-3.5-flash-lite`, `gemini-3.8-flash`, and `gemini-4-argon` via a declarative `MODEL_REGISTRY`). Expanding upon the prosody-telemetry and local-archival architecture of its sister limerick project, **[Fifth Line: Gemini Edition](https://github.com/owenkibel/fifth-line-gemini)**, this application transforms quips, self-referential paradoxes, and topical premises into metrically rigorous English ballads, limericks, and chorus-ready song lyrics in a single API pass. The app was originally developed in conversation with Gemini 4 Argon with Thinking High and later expanded to a multi-axis Schema v2 architecture.
 
 ---
 
-## Poetic & Rhetorical Techniques
+## Rationale: Satirical Craft & Metrical Form
 
-The engine enforces specific structural and rhetorical devices drawn from traditional broadside balladry and Restoration satire:
+Many of the sharpest comic and philosophical observations rely on **epistemic recursion**—turning a normative, cognitive, or institutional concept back upon itself (*measuring how much certainty one is certain to possess*, *auditing the authority that authorizes one's authority*, or *doubting the degree of doubt one is permitted to hold*)—or on colliding grand pretension against stubborn physical and institutional reality.
 
-### 1. Dual Ballad Architectures
-- **Joined Fourteener (`FOURTEENER_12`):** Composed of 12 lines arranged in two 6-line stanzas of rhyming couplets (`AABBCC DDEEFF`). Each line is written in **iambic heptameter** (14 syllables / 7 iambic feet), representing the older English fusion of a 4-beat tetrameter phrase (8 syllables) and a 3-beat trimeter phrase (6 syllables) divided by a natural syntactic pause (**caesura**) after the 8th syllable:
-  `[da-DUM da-DUM da-DUM da-DUM || da-DUM da-DUM da-DUM]`
-- **Conventional Common Measure (`BALLAD_SHORT`):** Composed of 6 quatrains (24 lines total, matching the 84-beat length of the 12 fourteeners), alternating 8-syllable iambic tetrameter and 6-syllable iambic trimeter lines (`ABCB` or `ABAB`).
+When stated in prose, satirical irony can feel bloodless or abstract. **The Epistemic Balladeer** is grounded in the poetic philosophy of Frederick Turner's *Natural Classicism*:
 
-### 2. The Anadiplosis Hinge
-In the opening stanza, the narrator establishes a paradoxical office or dubious pedigree. Between Lines 2 and 3, the poem executes an **anadiplosis pivot**: a key phrase from the end of Line 2 is immediately echoed at the beginning of Line 3 to split an elevated, aristocratic, or scholarly pretension into a mundane or comic reality.
+- [An Ecopoetics of Beauty and Meaning](https://icus.org/wp-content/uploads/2017/05/Turner-Frederick-An-Ecopoetics-of-Beauty-and-Meaning.pdf)
+- [The Birth of Natural Classicism](https://wilsonquarterly.com/quarterly/biology-destiny/birth-natural-classicism)
 
-### 3. The Tricolon-to-Bathos Cadence
-In the second stanza, a foil character (a spouse, patron, rival, or counselor) urges the narrator to flex their newfound leverage. Across Lines 9–11, the poem builds a **tricolon of bathos**:
-- **Lines 9–10:** Two grand, sweeping institutional or imperial ambitions.
-- **Line 11:** A sudden drop into a petty domestic chore, broken by an em-dash (`—`).
-- **Line 12:** The user's recursive epistemic seed line delivered as the disarming final couplet resolution.
+The app treats strict metrical form not as an artificial cage, but as an acoustic carrier wave. By routing a seed premise across independent comedic, regional, narrative, and formal axes—rather than locking every poem into one recurring stock plot—the punchline lands with rhythmic inevitability while preserving variety across large batches.
 
-### 4. Parlor Satire vs. After Hours Mode
-- **Parlor Satire (Default):** Keeps the irony dry, literary, and parlor-safe, focusing on institutional vanity and scholarly pretension.
-- **After Hours Mode (Opt-In Toggle):** Unlocks traditional broadside and Restoration tavern wit—colliding lofty metaphysical or noble airs with earthy, ribald, and irreverent human appetites via explicit API `safetySettings` (`BLOCK_NONE`) paired with satirical system instructions.
+---
+
+## The Six Comedic & Formal Axes (Schema v2)
+
+Early versions of the engine relied heavily on a single comedic template (a first-person boaster corrected by a common-sense spouse using a forced recursive pivot or coined neologism). Schema v2 decouples invention, voice, setting, foil, form, and music into **six orthogonal axes**—each selectable manually or left on `AUTO` for weighted, non-formulaic variety.
+
+### 1. Invention Branches (7 Satirical Engines)
+In `AUTO` mode, the model inspects the seed premise and routes to the single strongest comedic engine rather than forcing recursion or neologisms on every prompt:
+
+| Key | Branch | Mechanic |
+|---|---|---|
+| `RECURSIVE_PIVOT` | Recursive Paradox | Turns a cognitive, moral, or institutional standard back on itself using an echo or anadiplosis pivot. |
+| `LEXICAL_MINT` | Lexical Mint | Coins 2–3 crisp univerbations (*"wherewithal"* / *"vitvot"* type) or haplological portmanteaux sharing a real phonetic hinge. (In all other branches, coinages are optional and organic only.) |
+| `SCALE_INVERSION` | Scale Inversion | Applies solemn scholastic or cosmological gravity to a trivial mishap, or compresses a grandiose boast down to pub-slate arithmetic and busted hardware. |
+| `FALSE_TAXONOMY` | False Taxonomy & Pedantic Catalog | Builds a hyper-precise guild, Linnaean, or bureaucratic classification until the final edge case exposes the whole system as nonsense. |
+| `DEADPAN_COMPLIANCE` | Reductio / Deadpan Compliance | Accepts a dubious rule or claim with total earnestness and follows its logic three steps past the cliff edge without preaching. |
+| `SELF_IMPEACHING_LEDGER` | Self-Impeaching Evidence | Cites concrete receipts, witnesses, measurements, or alibis intended to vindicate the subject that inadvertently prove the opposite. |
+| `ANACHRONISTIC_TRANSPOSITION` | Anachronistic Transposition | Translates a modern mechanism into 17th-century natural philosophy, maritime law, or rural bushcraft—or renders ancient folly in modern compliance jargon. |
+
+*(Legacy vault/UI values—`STATUS_IRONY`, `SCHOLARLY_PARADOX`, `DOMESTIC_EMPIRE`, and `RIBALD_STATUS_IRONY`—remain mapped to current branches for backward compatibility.)*
+
+### 2. Satirical Milieus (6 Idioms × Parlor / After Hours)
+Each milieu pairs a dry **Parlor Satire** directive (default) with an uncensored, earthy **After Hours** directive (opt-in toggle backed by explicit `BLOCK_NONE` safety settings) and a default musical genre:
+
+| Key | Milieu | Parlor / After Hours Reference Points | Default Genre |
+|---|---|---|---|
+| `RESTORATION_BROADSIDE` | Restoration Broadside & Coffeehouse | Dryden, Butler, Marvell / Rochester, Ned Ward, Hudibrastic bawdry | `EARLY_ENGLISH_CONSORT` |
+| `AUSTRALIAN_BUSH` | Earthy Australian Bush & Larrikin | Banjo Paterson, Henry Lawson / salty outback veranda & drover humor | `AUSTRALIAN_BUSH_BALLAD` |
+| `SCOTTISH_FLYTING` | Scottish Flyting & Tavern Verse | Robert Burns, Allan Ramsay, Oswald airs / Dunbar & Merry Muses flyting | `SCOTTISH_SCOTS_TUNE` |
+| `MARITIME_FORECASTLE` | Forecastle Shanty & Maritime | Salt-caked admiralty skepticism / raucous port-town & lower-deck irreverence | `MARITIME_SHANTY` |
+| `FRONTIER_TALL_TALE` | Frontier Medicine-Show & Almanac | Mark Twain, Ambrose Bierce / saloon and riverboat tall tales | `AMERICANA_STRING_BAND` |
+| `CONTEMPORARY_DRY` | Modern Deadpan & Bureaucratic | Whitepapers & compliance cant / unfiltered modern barstool satire | `ELECTRO_SWING` |
+
+### 3. Grammatical Point of View (5 POVs — Ending the First-Person Rut)
+When set to `AUTO`, the resolver rolls across five weighted narrative vantage points (applying a gentle bias only when the seed opens with explicit `he`/`she`/`they` or `I`/`my` pronouns, so generic `"A ..."` or `"The ..."` noun phrases vary freely):
+
+- **`THIRD_PERSON_CHRONICLER`** *(weight 35)* — Deadpan town chronicler observing a named character strictly in third person.
+- **`FIRST_PERSON`** *(weight 25)* — Unreliable boaster, harried clerk, drover, or reluctant officeholder.
+- **`TWO_VOICE_DIALOGUE`** *(weight 15)* — Crisp two-voice exchange or flyting without robotic script labels inside lyrics.
+- **`CHORAL_WE`** *(weight 15)* — Collective `"we"` / `"our"` vantage of a parish, crew, shearing shed, or pub gallery.
+- **`SECOND_PERSON_MANUAL`** *(weight 10)* — Dry mock-almanac or satirical how-to manual in `"you"` / imperative counsel.
+
+### 4. Reality-Check Foils (6 Foils — Ending the Default Spouse Trope)
+In `AUTO` mode, **94% of runs select a non-spouse foil** and inject an explicit anti-cliché guard forbidding a lecturing domestic partner:
+
+- **`PHYSICAL_REALITY`** *(weight 26)* — Gravity, rust, rotten oak, rising creek water, blown gaskets, or cold arithmetic.
+- **`INSTITUTIONAL_FRICTION`** *(weight 20)* — A bored shire clerk, customs officer, bailiff, or magistrate stamping a form without looking up.
+- **`TRADE_PEER_RIVAL`** *(weight 20)* — A laconic apprentice, rival tinker, ship's bosun, or publican holding the chalk slate.
+- **`NO_FOIL_ESCALATION`** *(weight 16)* — No sensible foil at all; the premise escalates unchecked until it collapses under its own weight.
+- **`ANIMAL_ENVIRONMENT`** *(weight 12)* — Indifferent livestock, laughing crows, stubborn camels, or a sudden dust-squall.
+- **`SPOUSE_DOMESTIC`** *(weight 6)* — The classic sharp-tongued domestic partner, reserved for occasional use or explicit selection.
+
+### 5. Poetic Forms (6 Metrical Architectures)
+Poetic forms govern meter, stanza shape, and rhyme discipline independently of plot clichés:
+
+- **`BALLAD_SHORT`** (`4/4`) — 6 common-measure quatrains (24 lines, alternating 8/6 iambic tetrameter and trimeter, `ABCB` or `ABAB`).
+- **`LUTE_AYRE_BURDEN`** (`4/4`) — 3 six-line stanzas (18 lines): four compact 7–8 syllable verse lines followed by a 2-line recurring sung **burden**, tuned specifically for continuous YuE2 vocal synthesis.
+- **`FOURTEENER_12`** (`4/4`) — 12 lines in two 6-line stanzas of rhyming couplets (`AABBCC DDEEFF`) in 14-syllable iambic heptameter divided by an 8/6 caesura.
+- **`BUSH_GALLOP`** (`6/8`) — 4 rolling anapestic/amphibrachic 4/3 quatrains (16 lines) in Banjo Paterson and Scots air cadence.
+- **`LIMERICK_SINGLE`** (`6/8`) — Classic 5-line `AABBA` anapestic limerick.
+- **`LIMERICK_SEQUENCE`** (`6/8`) — 3-stanza `AABBA` satirical limerick cycle (15 lines).
+
+### 6. Musical Genre Profiles (8 YuE2 & Early-Music Tuned Presets)
+Each genre exports explicit `earlyMusicReady`, `meter`, `tempoBpm`, and `refStyle` hints for downstream audio pipelines:
+
+| Key | Genre | Early Music | Meter / BPM | Preferred Ref Style |
+|---|---|:---:|---|---|
+| `EARLY_ENGLISH_CONSORT` | Early English Consort | Yes | `4/4` • 98 bpm | `consort-choir` |
+| `BAROQUE_HARPSICHORD_LUTE` | Baroque Lute & Harpsichord Ballad | Yes | `4/4` • 104 bpm | `aria` |
+| `SCOTTISH_SCOTS_TUNE` | Scottish Tavern & Oswald Air | Yes | `6/8` • 108 bpm | `consort-choir` |
+| `CELTIC_TAVERN_FOLK` | Celtic Tavern Folk | Yes | `6/8` • 116 bpm | `consort` |
+| `AUSTRALIAN_BUSH_BALLAD` | Australian Bush Band | No | `6/8` • 112 bpm | `consort` |
+| `MARITIME_SHANTY` | Forecastle Shanty | Yes | `4/4` • 106 bpm | `consort-choir` |
+| `AMERICANA_STRING_BAND` | Americana String Band | No | `4/4` • 110 bpm | `aria` |
+| `ELECTRO_SWING` | Electro-Swing Cabaret | No | `4/4` • 122 bpm | `none` |
 
 ---
 
 ## Single-Pass Song Generator Staging
 
-Because a 14-syllable Fourteener naturally divides at its 8/6 caesura into singable 4-beat and 3-beat breath phrases, ballads map seamlessly into AI music generators such as **ACE-Step 1.5**, **YuE2**, and **Flow Music**.
+Rather than making a slow second API round-trip for media prompts, **The Epistemic Balladeer** optionally generates a complete `songStaging` package inside the **first and only API call** for **YuE2**, **ACE-Step 1.5**, and **Flow Music**:
 
-Rather than making a slow second API round-trip for media prompts, **The Epistemic Balladeer** optionally generates a complete `songStaging` package inside the **first and only API call**:
-1. **Instrumentation & Style Tags:** Pre-tuned genre palettes free of modal scale strings that could trip prompt validators:
-   - *Baroque Harpsichord & Lute* (harpsichord continuo, Renaissance lute, viola da gamba, theatrical bass-baritone)
-   - *Celtic Tavern Folk* (driving fiddle, pennywhistle, bodhran, acoustic guitar, rousing pub chorus)
-   - *Electro-Swing* (theatrical harpsichord, punchy brass stabs, contrabass, vintage swing groove)
-   - *Americana String Band* (fiddle, mountain dulcimer, upright bass, dry front-porch baritone)
-   - *Early English Consort* (lute, viola da gamba, recorder consort, tabor drum, vocal duet)
-2. **Chorus-Equipped Lyrics:** Adapts the ballad stanzas into `[Intro]`, `[Verse 1]`, `[Chorus]`, `[Verse 2]`, `[Chorus]`, and `[Outro]` sections, composing a repeatable 4-line **`[Chorus]`** hook that culminates in the user's epistemic seed line.
-3. **Single-Pass Cover Art Prompt:** A one-sentence visual keyframe prompt matching the persona and musical instrumentation.
+1. **Early-Music Safe Style Tags:** Automatically strips standalone `"Classical"` on early-music genres (which triggers 20th-century chromatic drift in YuE2) and anchors prompts in `"Celtic Folk, Folk"` paired with concrete acoustic instruments and one of four classical vocal registers (`Bass-Baritone`, `Mezzo-Soprano`, `Lyric Tenor`, `Dramatic Soprano`).
+2. **Normalized Chorus-Equipped Lyrics:** Formats stanzas into `[Intro]`, `[Verse 1]`, `[Chorus]`, `[Verse 2]`, `[Chorus]`, `[Bridge]`, and `[Outro]` blocks with compact 6–10 syllable phrases. Post-processing (`normalizeStructuredLyrics()`) automatically splits accidentally fused two-line clauses while rejoining short lowercase comma shards so vocal models sing clean breath phrases.
+3. **Single-Pass Cover Art Prompt:** A one-sentence visual keyframe prompt matching the milieu, character, and instrumentation with no embedded text.
 
 ---
 
-## Local Archive & Markdown / ZIP Export
+## Local Archive, Schema v2 Export & Sourceverse Integration
 
-- **40-Ballad `localStorage` Vault:** Automatically persists your 40 most recent ballads directly in the browser (`epistemic_balladeer_vault_v1`).
-- **YAML Front-Matter `.md` Export:** Copy or download any ballad as a self-contained Markdown file complete with structured YAML metadata (`title`, `date`, `model`, `form`, `epistemic_strategy`, `music_genre`, `after_hours`, `seed_line`), stanzas, metrical analysis, and song staging blocks.
-- **Batch `.zip` Export (`JSZip`):** Bundles the entire local archive into a numbered `.zip` collection with an auto-generated `INDEX.md` table of contents.
+- **Local `localStorage` Vault:** Persists generated ballads directly in the browser with full metadata and song staging drawers.
+- **Schema v2 YAML Front-Matter `.md` Export:** Exports each ballad as a self-contained Markdown post with `schema_version: 2`, `model`, `form`, `epistemic_strategy`, `milieu`, `pov`, `foil`, `music_genre`, `early_music_ready`, `meter`, `tempo_bpm`, `ref_style`, `after_hours`, `song_staging`, and `seed_line`.
+- **Batch `.zip` Export (`JSZip`):** Bundles the archive alongside `archive-index-YYYY-MM-DD.md` and `manifest.json`, ready to drop straight into **[Sourceverse](https://github.com/owenkibel/sourceverse)**'s `ballad_pipeline.js` for automatic Krea artwork, Kokoro TTS recitation, and reference-matched 2-pass YuE2 or ACE-Step audio rendering.
 
 ---
 
@@ -76,42 +118,119 @@ Rather than making a slow second API round-trip for media prompts, **The Epistem
 ```text
 epistemic-balladeer/
 ├── api/
-│   └── generate.js          # Vercel Node.js Serverless Route Controller (@google/genai)
+│   └── generate.js          # Vercel Node.js Serverless Route Controller (@google/genai, Schema v2)
 ├── functions/
 │   └── api/
 │       └── generate.js      # Optional Cloudflare Pages Function equivalent
 ├── public/
-│   ├── index.html           # Broadside UI, controls, and song staging drawers
+│   ├── index.html           # Broadside UI, multi-axis selectors, and song staging drawers
 │   ├── style.css            # Dark slate literary theme
-│   └── app.js               # Fetch logic, localStorage vault, and JSZip exporter
+│   └── app.js               # Fetch logic, localStorage vault, Schema v2 Markdown & JSZip exporter
+├── local-dev.mjs            # Zero-dependency local HTTP + /api/generate dev server (no Vercel CLI auth)
 ├── package.json
 ├── vercel.json              # Vercel function maxDuration (60s) configuration
 └── LICENSE                  # MIT License
 ```
 
+---
+
 ## Local Setup & Development
-1. Prerequisites
-Node.js (v20+ recommended)
 
-A Google Gemini API Key from Google AI Studio
+### 1. Prerequisites
+- **Node.js v20.12+ (or v22+/v26+)** for native `--env-file-if-exists` support
+- A Google Gemini API key from Google AI Studio
 
-2. Install Dependencies
-```Bash
+### 2. Install Dependencies
+```bash
 git clone [https://github.com/owenkibel/epistemic-balladeer.git](https://github.com/owenkibel/epistemic-balladeer.git)
 cd epistemic-balladeer
 npm install
 ```
-3. Configure Your Environment Variable
-The backend route checks for GEMINI_API_KEY1 first and falls back to GEMINI_API_KEY. You can either export it in your shell (e.g., ~/.config/fish/config.fish or ~/.bashrc) or create a .env.local file in the project root:
 
-```Bash
+### 3. Configure Your Environment Variable
+The backend route checks for `GEMINI_API_KEY1` first and falls back to `GEMINI_API_KEY`. Export it in your shell (e.g., `~/.config/fish/config.fish` or `~/.bashrc`) or place it in `.env.local` in the project root:
+
+```bash
 echo "GEMINI_API_KEY1=your_gemini_api_key_here" > .env.local
 ```
-4. Run Locally with Vercel CLI
-```Bash
-npx vercel dev
+
+### 4. Run Locally with `local-dev.mjs` (Recommended — Bypasses Vercel CLI Auth Issues)
+
+#### Why `local-dev.mjs` Exists
+Running `npx vercel dev` requires an active Vercel CLI login linked to your cloud account. When your CLI session expires or runs on a fresh Linux environment, `vercel dev` triggers a browser **Authorize Device** flow followed by a **Verify Your Identity** 6-digit TOTP authenticator prompt. Because the Vercel mobile app does **not** generate 6-digit TOTP codes (requiring a separate third-party authenticator app or saved recovery code), local testing can be completely blocked—even though production deploys already happen automatically on `git push` and the app itself has no build step.
+
+`local-dev.mjs` resolves this cleanly with ~40 lines of standard Node.js (`node:http`, `node:fs/promises`, `node:path`) and zero extra dependencies:
+- **No Vercel CLI authentication, 2FA, or cloud project linking required** for local development.
+- **Serves `public/` directly** on `http://localhost:3000` with static MIME handling and path-traversal guards.
+- **Invokes `./api/generate.js` directly** on `POST /api/generate`, providing the exact `req.body`, `res.status()`, and `res.json()` interface expected by Vercel's Node serverless runtime.
+- **Reads `.env.local` natively** via Node's `--env-file-if-exists=.env.local` flag without `dotenv` or `vercel env pull`.
+- **Leaves Vercel production untouched:** `api/generate.js` and `vercel.json` continue to deploy unchanged whenever you `git push`.
+
+#### Create `local-dev.mjs` (if not already present)
+```js
+import http from "node:http";
+import fs from "node:fs/promises";
+import path from "node:path";
+import handler from "./api/generate.js";
+
+const PUBLIC_DIR = path.resolve("public");
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png"
+};
+
+const server = http.createServer(async (req, res) => {
+  const { pathname } = new URL(req.url, "http://localhost:3000");
+
+  if (pathname === "/api/generate") {
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    try { req.body = raw ? JSON.parse(raw) : {}; } catch { req.body = {}; }
+    res.status = (code) => { res.statusCode = code; return res; };
+    res.json = (data) => {
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.end(JSON.stringify(data));
+    };
+    return handler(req, res);
+  }
+
+  const relPath = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+  const filePath = path.resolve(PUBLIC_DIR, relPath);
+  if (!filePath.startsWith(PUBLIC_DIR)) {
+    res.writeHead(403).end("Forbidden");
+    return;
+  }
+
+  try {
+    const data = await fs.readFile(filePath);
+    res.writeHead(200, { "Content-Type": MIME[path.extname(filePath)] || "application/octet-stream" });
+    res.end(data);
+  } catch {
+    res.writeHead(404).end("Not Found");
+  }
+});
+
+server.listen(3000, () => console.log("Local Balladeer running at http://localhost:3000"));
 ```
-Open http://localhost:3000 in your browser.
+
+#### Start the Local Server
+```bash
+npm run dev
+```
+Open `http://localhost:3000` in your browser.
+
+#### Optional: Running with Vercel CLI Instead
+If you specifically want to emulate Vercel's full routing layer and have a Personal Access Token from **Vercel Account Settings → Tokens** (or an authenticated CLI session), you can still run:
+```bash
+npx vercel dev --token YOUR_VERCEL_TOKEN
+```
+
+---
 
 ## License
+
 Released under the MIT License.
